@@ -143,6 +143,8 @@ namespace OpenFairy.UGUI.Editor
                     var tag = xml.Name.LocalName == "jta" ? "movieclip" : xml.Name.LocalName;
                     display.Kind = (Schema.DisplayKind)ParseEnum(typeof(Schema.DisplayKind), tag);
                     display.LayoutSpecified = xml.Attribute("layout") != null;
+                    if (display.Kind == Schema.DisplayKind.List && xml.Attribute("autoItemSize") == null)
+                        display.AutoItemSize = display.Layout is Schema.ListLayout.SingleColumn or Schema.ListLayout.SingleRow;
                     display.Source = display.Src != null && !string.IsNullOrEmpty(display.Package)
                         ? "ui://" + display.Package + display.Src : display.Src ?? display.Url;
                     if (xml.Attribute("autoSize") is { } autoSize)

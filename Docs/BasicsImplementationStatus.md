@@ -4,6 +4,10 @@
 
 ## 当前结论
 
+### 列表项目自动尺寸
+
+列表省略 `autoItemSize` 时，Migrate 对单列和单行布局启用自动尺寸，对横向流动、纵向流动和分页布局关闭自动尺寸。显式的 `true` 或 `false` 优先。已有列表预制体需重新 Migrate 才会采用对应的默认值。
+
 ### 2026-11-10 像素对齐改为平移网格
 
 - PixelAlignment不再写Transform，只平移渲染网格：SDK图形在建网格末尾平移自身及全部祖先的取整位移，同节点其他uGUI图形经网格修改器、TMP在上传前平移顶点；旋转或缩放后重建网格。RectMask2D以padding平移裁剪框，编辑态用属性快照，不形成覆盖；ObjectFilter按平移后的矩形捕获。TMP输入框的Text/Placeholder烘焙对齐，更新后需重新Migrate。
