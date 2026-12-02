@@ -1216,7 +1216,8 @@ namespace OpenFairy.UGUI.Editor
                 }).MakeGenericType(controller.PageType);
                 var gear = Activator.CreateInstance(gearType);
                 gearType.GetField("target").SetValue(gear, go);
-                gearType.GetField("pages").SetValue(gear, PageValues(controller, gearXml.Pages));
+                var pages = kind == Schema.GearKind.Icon && gearXml.Values == null ? null : gearXml.Pages;
+                gearType.GetField("pages").SetValue(gear, PageValues(controller, pages));
                 // 缓动配置对所有 gear 通用（gearXY/gearSize/gearLook 在 Basics 用到 tween），默认 QuadOut/0.3/0。
                 gearType.GetField("tween").SetValue(gear, gearXml.Tween);
                 gearType.GetField("duration").SetValue(gear, gearXml.Duration);
@@ -1293,7 +1294,9 @@ namespace OpenFairy.UGUI.Editor
                     gearType.GetField("label", Any).SetValue(gear, go.GetComponent<Label>());
                     gearType.GetField("loader", Any).SetValue(gear, go.GetComponent<Loader>());
                     var def = gearXml.Default is { } value ? LoadSprite(value, owner.PackageId) : null;
-                    gearType.GetField("values").SetValue(gear, gearXml.Values.Split('|').AsValueEnumerable().Select(value => value == "-" ? def : LoadSprite(value, owner.PackageId)).ToArray());
+                    var values = string.IsNullOrEmpty(pages) ? Array.Empty<Sprite>()
+                        : gearXml.Values.Split('|').AsValueEnumerable().Select(value => value == "-" ? def : LoadSprite(value, owner.PackageId)).ToArray();
+                    gearType.GetField("values").SetValue(gear, values);
                     gearType.GetField("defaultValue").SetValue(gear, def);
                 }
                 else if (kind == Schema.GearKind.Display)

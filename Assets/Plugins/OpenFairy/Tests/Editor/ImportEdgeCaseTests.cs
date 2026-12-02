@@ -68,6 +68,7 @@ namespace OpenFairy.UGUI.Tests
             File.WriteAllText(Source + "/assets/BindingFixtures/package.xml", "<packageDescription id='edgesrc1'><resources>"
                 + "<component id='default' name='Default.xml' path='/'/>"
                 + "<component id='variant' name='Variant.xml' path='/'/>"
+                + "<image id='icon' name='Icon.png' path='/'/>"
                 + "<component id='collision' name='CollisionBindingFixture.xml' path='/'/>"
                 + "</resources></packageDescription>");
             File.WriteAllText(Source + "/assets/BindingFixtures/Default.xml", "<component size='40,20'><displayList/></component>");
@@ -460,6 +461,39 @@ namespace OpenFairy.UGUI.Tests
             var source = family.GetType().GetField("source").GetValue(family);
             var choice = ((Array)source.GetType().GetField("choices").GetValue(source)).GetValue(0);
             Assert.That(choice.GetType().GetField("text").GetValue(choice), Is.EqualTo(expected));
+        }
+
+        [TestCase("", true)]
+        [TestCase(" pages='1'", true)]
+        [TestCase(" pages='1' values='-'", true)]
+        [TestCase(" pages='1' values=''", false)]
+        public void Icon_gear_preserves_default_and_explicit_page_values(string attributes, bool activeHasIcon)
+        {
+            var iconPath = Output + "/Assets/BindingFixtures/Icon.png";
+            File.WriteAllBytes(iconPath, Texture2D.whiteTexture.EncodeToPNG());
+            Invoke("ImportSprite", iconPath, false, Vector4.zero, true);
+            var icon = AssetDatabase.LoadAssetAtPath<Sprite>(iconPath);
+            Assert.That(icon, Is.Not.Null);
+            File.WriteAllText(Source + "/assets/BindingFixtures/CollisionBindingFixture.xml",
+                "<component size='40,40'><controller name='Status' pages='0,Idle,1,Active'/><displayList>"
+                + "<loader id='n1' name='n1' size='40,40'><gearIcon controller='Status' default='ui://edgesrc1icon'"
+                + attributes + "/></loader></displayList></component>");
+            var resource = Resource("collision");
+            using var localization = new ImportLocalizationFixture();
+            localization.Prepare(resource);
+            Invoke("BuildPrefab", resource);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Output + "/Assets/BindingFixtures/CollisionBindingFixture.prefab");
+            var clone = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            try
+            {
+                var panel = clone.GetComponent<BindingFixtures.CollisionBindingFixture>();
+                var loader = clone.GetComponentInChildren<Loader>(true);
+                panel.m_Status.page = BindingFixtures.CollisionBindingFixture.Status.Active;
+                Assert.That(loader.sprite, Is.EqualTo(activeHasIcon ? icon : null));
+                panel.m_Status.page = BindingFixtures.CollisionBindingFixture.Status.Idle;
+                Assert.That(loader.sprite, Is.EqualTo(icon));
+            }
+            finally { Object.DestroyImmediate(clone); }
         }
 
         [Test]
